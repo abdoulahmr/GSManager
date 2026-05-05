@@ -28,7 +28,26 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
     });
   }
 
-  // --- Refund Logic ---
+  // --- Helper to Sort Logs (Unpaid First) ---
+  List<Map<String, dynamic>> _sortLogs(List<Map<String, dynamic>> logs) {
+    final paid = <Map<String, dynamic>>[];
+    final unpaid = <Map<String, dynamic>>[];
+
+    for (var log in logs) {
+      final balance = (log[DbConstants.colBalance] as num?)?.toDouble() ?? 0.0;
+      // Using a small threshold for floating point comparison
+      if (balance > 0.01) {
+        unpaid.add(log);
+      } else {
+        paid.add(log);
+      }
+    }
+    
+    // Return Unpaid first, then Paid
+    return [...unpaid, ...paid];
+  }
+
+  // --- Refund Logic (Existing) ---
   Future<void> _processRefund(int saleId, int productId, String customerName) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -67,6 +86,121 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
     }
   }
 
+  // --- NEW: Add Payment Logic ---
+  Future<void> _showPaymentDialog(Map<String, dynamic> log) async {
+    final _formKey = GlobalKey<FormState>();
+    final _paymentController = TextEditingController();
+    final double currentBalance = (log[DbConstants.colBalance] as num?)?.toDouble() ?? 0.0;
+    final double weight = (log['prodWeight'] as num?)?.toDouble() ?? 0.0;
+
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            title: const Text('Add Payment'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Sale Summary
+                  Text('Customer: ${log[DbConstants.colCustomerName]}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('Product Weight: ${weight.toStringAsFixed(2)} g', style: const TextStyle(color: Colors.grey)),
+                  const SizedBox(height: 8),
+                  
+                  // Current Status
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Total:', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text('DA ${(log[DbConstants.colTotalAmount] as double).toStringAsFixed(2)}'),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Paid:', style: TextStyle(color: Colors.red)),
+                      Text('DA ${(log[DbConstants.colAmountPaid] as double).toStringAsFixed(2)}'),
+                    ],
+                  ),
+                  const Divider(height: 20),
+                  
+                  // Outstanding Balance
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Remaining Balance:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        'DA ${currentBalance.toStringAsFixed(2)}',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.red),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Payment Form
+                  Form(
+                    key: _formKey,
+                    child: TextFormField(
+                      controller: _paymentController,
+                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        labelText: 'Payment Amount',
+                        border: const OutlineInputBorder(),
+                        prefixText: 'DA ',
+                        helperText: 'Enter amount to pay (Max: DA ${currentBalance.toStringAsFixed(2)})',
+                      ),
+                      validator: (v) {
+                        if (v == null || v.isEmpty) return 'Required';
+                        final val = double.tryParse(v);
+                        if (val == null) return 'Invalid number';
+                        if (val > currentBalance + 0.01) return 'Cannot exceed balance';
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('CANCEL'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    final amount = double.tryParse(_paymentController.text) ?? 0.0;
+                    
+                    await DatabaseHelper().updateSalePayment(
+                      log[DbConstants.colSaleId],
+                      amount,
+                    );
+                    
+                    if (ctx.mounted) {
+                      Navigator.pop(ctx, true);
+                    }
+                  }
+                },
+                child: const Text('CONFIRM PAYMENT'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (result == true) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Payment Recorded!')),
+        );
+        _refresh();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -100,36 +234,48 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
             );
           }
 
-          final logs = snapshot.data!;
+          // SORT LOGS: Unpaid First
+          final sortedLogs = _sortLogs(snapshot.data!);
 
           return ListView.separated(
             padding: const EdgeInsets.all(8.0),
-            itemCount: logs.length,
-            separatorBuilder: (ctx, index) => const Divider(height: 1),
+            itemCount: sortedLogs.length,
+            separatorBuilder: (ctx, index) {
+              // Check if this item is the last unpaid item (to draw separator)
+              // Logic: We loop through sorted list. If next item is Paid, draw separator.
+              // Simplification: We iterate list, check logic in itemBuilder or use custom separator logic.
+              // Here we use standard separated, but we can style specific dividers.
+              return const Divider(height: 1);
+            },
             itemBuilder: (context, index) {
-              final log = logs[index];
-
-              // SAFE CASTING: Use 'as int?' to handle potential nulls gracefully
-              final int? saleId = log[DbConstants.colSaleId] as int?;
-              final int? productId = log[DbConstants.colProductId] as int?;
-              final String customerName = log[DbConstants.colCustomerName] ?? 'Unknown';
+              final log = sortedLogs[index];
               
-              // If IDs are null, show error tile and return
-              if (saleId == null || productId == null) {
-                return const ListTile(
-                  title: Text('Data Error: Missing ID'),
-                  subtitle: Text('This record cannot be refunded due to missing data.'),
-                );
-              }
+              // Check Logic: Unpaid vs Paid (for visual separator)
+              final bool isUnpaid = (log[DbConstants.colBalance] as double) > 0.01;
+              final bool nextIsPaid = (index < sortedLogs.length - 1) 
+                  ? (sortedLogs[index + 1][DbConstants.colBalance] as double) <= 0.01 
+                  : true;
 
-              final double totalAmount = (log[DbConstants.colTotalAmount] as num?)?.toDouble() ?? 0.0;
-              final double amountPaid = (log[DbConstants.colAmountPaid] as num?)?.toDouble() ?? 0.0;
-              final double balance = (log[DbConstants.colBalance] as num?)?.toDouble() ?? 0.0;
+              // If this is unpaid and the next is paid (or this is last), draw special separator
+              // Actually, simpler to just check previous index in build loop, but separatedBuilder is cleaner.
+              // We will handle separator logic inside the Tile for cleaner code or use a custom widget between items.
+              // Let's stick to visual indicator on the card.
+
+              final int saleId = log[DbConstants.colSaleId];
+              final int? productId = log[DbConstants.colProductId];
+              final String customerName = log[DbConstants.colCustomerName];
+              
+              final double totalAmount = log[DbConstants.colTotalAmount] as double;
+              final double amountPaid = log[DbConstants.colAmountPaid] as double;
+              final double balance = log[DbConstants.colBalance] as double;
               
               final String status = balance <= 0.01 ? "PAID" : "BALANCE DUE";
               final Color statusColor = balance <= 0.01 ? Colors.green : Colors.redAccent;
 
-              return Card(
+              // Container for Unpaid items to highlight them
+              Widget cardContent = Card(
+                elevation: isUnpaid ? 4 : 1,
+                color: isUnpaid ? Colors.red[50] : null, // Subtle red tint for unpaid
                 margin: const EdgeInsets.symmetric(vertical: 4),
                 child: ExpansionTile(
                   leading: CircleAvatar(
@@ -141,7 +287,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(
-                    log[DbConstants.colSaleDate] ?? 'Unknown Date',
+                    log[DbConstants.colSaleDate],
                     style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   trailing: Chip(
@@ -155,7 +301,6 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Product Details
                           Row(
                             children: [
                               const Icon(Icons.diamond, size: 16, color: Colors.amber),
@@ -170,7 +315,6 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                           ),
                           const SizedBox(height: 12),
                           
-                          // Financials Row
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -180,7 +324,6 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                             ],
                           ),
                           
-                          // Price context
                           const SizedBox(height: 8),
                           Text(
                             'Gold Rate at Sale: DA ${(log[DbConstants.colGoldPriceAtSale] as num?)?.toStringAsFixed(2) ?? '0.0'}/g',
@@ -189,25 +332,60 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                           
                           const SizedBox(height: 16),
 
-                          // --- Refund Button ---
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              icon: const Icon(Icons.keyboard_return, size: 20),
-                              label: const Text('REFUND SALE'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.red,
-                                side: const BorderSide(color: Colors.red),
+                          // --- ACTION BUTTONS ---
+                          if (isUnpaid && productId != null)
+                            // Payment Button for Unpaid
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                icon: const Icon(Icons.payments, size: 20),
+                                label: const Text('ADD PAYMENT'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue,
+                                ),
+                                onPressed: () => _showPaymentDialog(log),
                               ),
-                              onPressed: () => _processRefund(saleId, productId, customerName),
+                            )
+                          else if (productId != null)
+                            // Refund Button for Paid
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.keyboard_return, size: 20),
+                                label: const Text('REFUND SALE'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.red,
+                                  side: const BorderSide(color: Colors.red),
+                                ),
+                                onPressed: () => _processRefund(saleId, productId, customerName),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
                   ],
                 ),
               );
+
+              // --- Separator Logic ---
+              if (isUnpaid && !nextIsPaid) {
+                return Column(
+                  children: [
+                    cardContent,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Center(
+                        child: Chip(
+                          label: const Text('PAID HISTORY (Below)'),
+                          backgroundColor: Colors.grey[200],
+                        ),
+                      ),
+                    )
+                  ],
+                );
+              }
+
+              return cardContent;
             },
           );
         },

@@ -19,8 +19,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
   final _formKey = GlobalKey<FormState>();
   
   final _rawWeightController = TextEditingController();
-  // Removed _creditedWeightController
-
+  
   int _targetKarat = 750; // Default to 750
   double _calculatedCreditedWeight = 0.0; // Auto-calculated
 
@@ -53,7 +52,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
       final success = await ref.read(settlementProvider.notifier).payGoldDebt(
             supplierId: widget.supplier.id!,
             rawWeightSent: rawWeight,
-            creditedWeight: _calculatedCreditedWeight, // Use calculated value
+            supplierCreditedWeight: _calculatedCreditedWeight, // FIXED: Matched provider name
             targetKarat: _targetKarat,
           );
 
@@ -61,7 +60,9 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
         if (success) {
           // Refresh dashboard and settlement provider
           ref.read(dashboardProvider.notifier).refresh();
-          ref.read(settlementProvider.notifier).refreshLedger();
+          
+          // FIXED: Changed refreshLedger to refresh
+          ref.read(settlementProvider.notifier).refresh();
           
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Recorded: $rawWeight g Sent -> ${_calculatedCreditedWeight.toStringAsFixed(2)} g Credited')),
@@ -135,7 +136,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
               items: AppConstants.newGoldAllowedKarats.map((karat) {
                 return DropdownMenuItem<int>(
                   value: karat,
-                  child: Text('$karat k'),
+                  child: Text('$karat karat'),
                 );
               }).toList(),
               onChanged: (value) {

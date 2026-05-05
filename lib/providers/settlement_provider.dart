@@ -4,9 +4,19 @@ import '../models/used_gold_purchase_model.dart';
 import '../models/gold_settlement_model.dart';
 import '../models/cash_settlement_model.dart';
 
-// State holds the list of Used Gold Purchases (The 730 Ledger)
+// State holds a list of Used Gold Purchases (The 730 Ledger)
 class SettlementNotifier extends StateNotifier<List<UsedGoldPurchaseModel>> {
   final DatabaseHelper _db;
+
+  Future<void> deleteUsedGold(int id) async {
+    try {
+      await _db.deleteUsedGoldPurchase(id);
+      // Reload the list to remove item from UI
+      await _loadLedger();
+    } catch (e) {
+      print("Error deleting used gold: $e");
+    }
+  }
 
   SettlementNotifier(this._db) : super([]) {
     _loadLedger();
@@ -21,34 +31,43 @@ class SettlementNotifier extends StateNotifier<List<UsedGoldPurchaseModel>> {
     }
   }
 
-  // Refresh the ledger manually (e.g., after a new purchase)
-  Future<void> refreshLedger() async {
+  // Public method to refresh state
+  Future<void> refresh() async {
     await _loadLedger();
   }
 
+  Future<void> updateUsedGoldStatus(int id, String newStatus) async {
+    try {
+      final db = await _db.database;
+      await db.update(
+        'used_gold_purchases',
+        {'status': newStatus},
+        where: 'ug_id = ?',
+        whereArgs: [id],
+      );
+      await _loadLedger();
+    } catch (e) {
+      print("Error updating used gold status: $e");
+    }
+  }
+
   // --- Action: Pay Gold Debt ---
-  // Owner sends 730 gold to supplier, receives credit for 750/705
   Future<bool> payGoldDebt({
     required int supplierId,
-    required double rawWeightSent,    // The 730 weight being sent
-    required double creditedWeight,    // The weight the supplier accepts (750/705)
-    required int targetKarat,          // 750 or 705
+    required double rawWeightSent,
+    required double supplierCreditedWeight, // FIXED: Match screen call
+    required int targetKarat,
   }) async {
     try {
       final settlement = GoldSettlementModel(
         supplierId: supplierId,
         date: DateTime.now().toIso8601String().split('T')[0],
         rawWeightSent: rawWeightSent,
-        supplierCreditedWeight: creditedWeight,
+        supplierCreditedWeight: supplierCreditedWeight,
         targetKarat: targetKarat,
       );
 
       await _db.insertGoldSettlement(settlement);
-      
-      // Note: In a real app, you would likely update specific UsedGoldPurchase records 
-      // to status='SentToSupplier' here. 
-      // For this architecture, we assume the user marks items as 'Sent' in the Ledger screen 
-      // to match the physical inventory.
       
       return true;
     } catch (e) {
@@ -58,7 +77,6 @@ class SettlementNotifier extends StateNotifier<List<UsedGoldPurchaseModel>> {
   }
 
   // --- Action: Pay Cash Debt ---
-  // Owner pays the Manufacturing Bill (Cash)
   Future<bool> payCashDebt({
     required int supplierId,
     required int inboundId,
@@ -79,30 +97,7 @@ class SettlementNotifier extends StateNotifier<List<UsedGoldPurchaseModel>> {
       return false;
     }
   }
-
-  // --- Helper: Update Status of a Used Gold Record ---
-  // Used in the "Used Gold Ledger" screen to toggle between In-Store and Sent
-  Future<void> updateUsedGoldStatus(int id, String newStatus) async {
-    try {
-      // We need a way to update this. Since we didn't add a specific method 
-      // in database_helper.dart for this, we will use a generic rawUpdate call 
-      // or assume the user adds 'updateUsedGoldStatus' to the helper.
-      // To keep this provider independent, I will execute the raw SQL here.
-      
-      final db = await _db.database;
-      await db.update(
-        'used_gold_purchases', // Hardcoded table name for brevity or use DbConstants
-        {'status': newStatus},
-        where: 'ug_id = ?', // Using column name
-        whereArgs: [id],
-      );
-
-      // Refresh the state
-      await _loadLedger();
-    } catch (e) {
-      print("Error updating used gold status: $e");
-    }
-  }
+  
 }
 
 // The Provider definition

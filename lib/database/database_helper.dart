@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'dart:async';
@@ -356,6 +357,64 @@ class DatabaseHelper {
   Future<int> insertProfit(ProfitModel profit) async {
     final db = await database;
     return await db.insert(DbConstants.tableProfit, profit.toMap());
+  }
+
+    // --- Payment Update ---
+  // Updates amount paid and recalculates balance
+  Future<void> updateSalePayment(int saleId, double additionalPayment) async {
+    final db = await database;
+    
+    // 1. Get current sale data
+    final List<Map<String, dynamic>> results = await db.query(
+      DbConstants.tableSales,
+      where: '${DbConstants.colSaleId} = ?',
+      whereArgs: [saleId],
+    );
+
+    if (results.isEmpty) return;
+    final currentSale = results.first;
+    
+    final double currentPaid = currentSale[DbConstants.colAmountPaid] as double;
+    final double totalAmount = currentSale[DbConstants.colTotalAmount] as double;
+
+    // 2. Calculate new values
+    final double newPaid = currentPaid + additionalPayment;
+    final double newBalance = totalAmount - newPaid;
+
+    // 3. Update DB
+    await db.update(
+      DbConstants.tableSales,
+      {
+        DbConstants.colAmountPaid: newPaid,
+        DbConstants.colBalance: newBalance,
+      },
+      where: '${DbConstants.colSaleId} = ?',
+      whereArgs: [saleId],
+    );
+  }
+
+    // Returns a list of Product IDs that are fully paid off
+  Future<List<int>> getFullyPaidProductIds() async {
+    final db = await database;
+    
+    // Query Sales table for items where Balance is effectively 0
+    final List<Map<String, dynamic>> results = await db.rawQuery('''
+      SELECT DISTINCT ${DbConstants.colProductId}
+      FROM ${DbConstants.tableSales}
+      WHERE ${DbConstants.colBalance} <= 0.01
+    ''');
+
+    // Extract the list of IDs
+    return results.map((e) => e[DbConstants.colProductId] as int).toList();
+  }
+
+  Future<void> deleteUsedGoldPurchase(int id) async {
+    final db = await database;
+    await db.delete(
+      DbConstants.tableUsedGoldPurchases,
+      where: '${DbConstants.colUGId} = ?',
+      whereArgs: [id],
+    );
   }
 }
 

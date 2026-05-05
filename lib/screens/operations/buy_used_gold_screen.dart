@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../providers/sales_provider.dart';
+import '../../providers/settlement_provider.dart';
 import '../../providers/price_provider.dart';
 
 class BuyUsedGoldScreen extends ConsumerStatefulWidget {
@@ -13,13 +14,11 @@ class BuyUsedGoldScreen extends ConsumerStatefulWidget {
 class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
   final _formKey = GlobalKey<FormState>();
   
-  // Controllers
   final _sellerNameController = TextEditingController();
   final _sellerPhoneController = TextEditingController();
   final _weightController = TextEditingController();
   final _pricePerGramController = TextEditingController();
 
-  // Calculated Total
   double _totalPayable = 0.0;
 
   @override
@@ -71,6 +70,9 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
 
       if (mounted) {
         if (success) {
+          // --- ADDED: Refresh 730 Pool immediately ---
+          ref.read(settlementProvider.notifier).refresh();
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Purchased ${weight.toStringAsFixed(2)}g of gold successfully!')),
           );
@@ -176,7 +178,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Price per Gram',
                         border: OutlineInputBorder(),
-                        suffixText: 'DA',
+                        suffixText: '\$',
                       ),
                       validator: (v) => v!.isEmpty ? 'Required' : null,
                       onChanged: (_) => _calculateTotal(),
@@ -203,7 +205,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                       children: [
                         const Text('Total Payable:', style: TextStyle(fontSize: 18)),
                         Text(
-                          'DA ${_totalPayable.toStringAsFixed(2)}',
+                          '\$${_totalPayable.toStringAsFixed(2)}',
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,

@@ -4,11 +4,7 @@ import 'buy_used_gold_screen.dart';
 import 'inbound_form_screen.dart';
 import 'inventory_list_screen.dart';
 import 'sales_screen.dart';
-import 'trade_in_screen.dart';
 import 'used_gold_ledger_screen.dart';
-
-// Note: We will import the actual screens here as we build them in the next steps.
-// For now, we will navigate to simple placeholders or show a SnackBar to indicate functionality.
 
 class OperationsScreen extends StatelessWidget {
   const OperationsScreen({super.key});
@@ -43,19 +39,6 @@ class OperationsScreen extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const SalesScreen()),
-              );
-            },
-          ),
-          _buildMenuCard(
-            context,
-            title: 'Trade-In',
-            subtitle: 'Exchange Old for New',
-            icon: Icons.swap_horiz,
-            color: Colors.deepOrange,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const TradeInScreen()),
               );
             },
           ),

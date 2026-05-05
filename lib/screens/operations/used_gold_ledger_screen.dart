@@ -52,26 +52,30 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
           Expanded(
             child: ledger.isEmpty
                 ? const Center(
-                    child: Text(
-                      'No used gold records found.',
-                      style: TextStyle(color: Colors.grey),
+                    child: Padding(
+                      padding: EdgeInsets.all(20.0),
+                      child: Text(
+                        'No used gold records found.',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                     ),
                   )
                 : ListView.builder(
+                    padding: const EdgeInsets.all(8.0),
                     itemCount: ledger.length,
                     itemBuilder: (context, index) {
                       final item = ledger[index];
                       final isInStore = item.status == AppConstants.usedStatusInStore;
 
                       return Card(
-                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        margin: const EdgeInsets.symmetric(vertical: 6),
                         elevation: 2,
                         child: ListTile(
                           // Icon based on status
                           leading: CircleAvatar(
                             backgroundColor: isInStore ? Colors.teal : Colors.grey,
                             child: Icon(
-                              isInStore ? Icons.inventory_2 : Icons.local_shipping,
+                              isInStore ? Icons.inventory_2 : Icons.check_circle_outline,
                               color: Colors.white,
                             ),
                           ),
@@ -86,22 +90,16 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
                             children: [
                               Text('Weight: ${item.weight} g'),
                               Text('Value: DA ${item.totalCashPaid.toStringAsFixed(2)}'),
-                              Text(
-                                'Date: ${DateTime.now().toString().split(' ')[0]}',
-                                style: const TextStyle(fontSize: 12, color: Colors.grey),
-                              ),
+
                             ],
                           ),
                           
-                          // Status Toggle Button
+                          // --- CHANGED: Delete Button ---
                           trailing: IconButton(
-                            icon: Icon(
-                              isInStore ? Icons.upload : Icons.undo,
-                              color: isInStore ? Colors.orange : Colors.grey,
-                            ),
-                            tooltip: isInStore ? 'Mark as Sent to Supplier' : 'Mark as In-Store',
+                            icon: const Icon(Icons.delete_outline, color: Colors.red),
+                            tooltip: 'Remove from Ledger',
                             onPressed: () {
-                              _showStatusConfirmation(context, ref, item, isInStore);
+                              _showDeleteConfirmation(context, ref, item);
                             },
                           ),
                         ),
@@ -114,45 +112,36 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
     );
   }
 
-  void _showStatusConfirmation(
+  // --- CHANGED: Delete Confirmation ---
+  void _showDeleteConfirmation(
     BuildContext context,
     WidgetRef ref,
     UsedGoldPurchaseModel item,
-    bool currentIsInStore,
   ) {
-    final newStatus = currentIsInStore
-        ? AppConstants.usedStatusSentToSupplier
-        : AppConstants.usedStatusInStore;
-    
-    final actionText = currentIsInStore ? 'SEND' : 'RETURN';
-
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Change Status'),
-        content: Text('Are you sure you want to change the status of this item to "$newStatus"?'),
+        title: const Text('Remove Record'),
+        content: Text('Are you sure you want to delete this record?\n\nWeight: ${item.weight}g\nValue: DA ${item.totalCashPaid.toStringAsFixed(2)}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('CANCEL'),
           ),
-          ElevatedButton(
+          TextButton(
             onPressed: () async {
               Navigator.pop(ctx); // Close dialog
               
-              // Update status via Provider
-              await ref.read(settlementProvider.notifier).updateUsedGoldStatus(
-                    item.id!,
-                    newStatus,
-                  );
+              // Call Provider Delete Method
+              await ref.read(settlementProvider.notifier).deleteUsedGold(item.id!);
               
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Status updated to $newStatus')),
+                  const SnackBar(content: Text('Record removed from ledger.')),
                 );
               }
             },
-            child: Text(actionText),
+            child: const Text('DELETE', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

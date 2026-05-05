@@ -68,12 +68,14 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
       _selectedProduct = product;
     });
     // Auto-fetch price based on new product's karat
-    _autoFillPrice();
-  }
+     _autoFillPrice();
+    }
 
   @override
   void initState() {
     super.initState();
+    // Initial auto-fill for default karat
+    Future.microtask(() => _autoFillPrice());
   }
 
   // --- NEW: Show Searchable Product List Dialog ---
@@ -150,11 +152,22 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     );
   }
 
-    Future<void> _submitSale() async {
+  Future<void> _submitSale() async {
     if (_formKey.currentState!.validate()) {
       if (_selectedProduct == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Please select a product')),
+        );
+        return;
+      }
+
+      // --- VALIDATION FIX: Check if Paid exceeds Total ---
+      if (_amountPaid > _totalAmount) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Payment (\$${_amountPaid.toStringAsFixed(2)}) cannot exceed Total Price (\$${_totalAmount.toStringAsFixed(2)}).'),
+            backgroundColor: Colors.red,
+          ),
         );
         return;
       }
@@ -170,7 +183,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
 
       if (mounted) {
         if (success) {
-          // --- CHANGED: Refresh Inventory so the sold item disappears from list ---
+          // Refresh Inventory so sold item disappears from list
           ref.read(inventoryProvider.notifier).refresh();
 
           ScaffoldMessenger.of(context).showSnackBar(
@@ -281,7 +294,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Price per Gram',
                         border: OutlineInputBorder(),
-                        suffixText: 'DA',
+                        suffixText: '\$',
                       ),
                       validator: (v) => v!.isEmpty ? 'Required' : null,
                     ),
@@ -313,7 +326,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Amount Paid',
                         border: OutlineInputBorder(),
-                        prefixText: 'DA',
+                        prefixText: '\$',
                       ),
                       validator: (v) => v!.isEmpty ? 'Required' : null,
                     ),
@@ -354,7 +367,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         children: [
           Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
           Text(
-            'DA ${value.toStringAsFixed(2)}',
+            '\$${value.toStringAsFixed(2)}',
             style: TextStyle(
               color: color ?? Colors.black,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,

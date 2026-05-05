@@ -10,19 +10,7 @@ class SalesNotifier extends StateNotifier<List<SaleModel>> {
   final DatabaseHelper _db;
 
   SalesNotifier(this._db) : super([]) {
-    _loadRecentSales();
-  }
-
-  Future<void> _loadRecentSales() async {
-    // Ideally, limit this to the last 50 or so for performance
-    try {
-      // For now, we assume getSales() exists in DB helper (we will add it or mock the call)
-      // If getSales isn't in DB helper yet, we can leave this empty or implement it.
-      // Let's assume the UI will fetch sales on demand or we implement a basic fetch here.
-      // state = await _db.getSales(); // Placeholder
-    } catch (e) {
-      print("Error loading sales: $e");
-    }
+    // For now, we assume getSales() exists in DB helper or mock the call.
   }
 
   // --- Logic 1: Standard Sale (Sell New Gold) ---
@@ -91,74 +79,6 @@ class SalesNotifier extends StateNotifier<List<SaleModel>> {
     }
   }
 
-  // --- Logic 3: Trade-In (Sell New + Buy Used) ---
-  // Calculates the net cash flow and records both transactions
-  Future<bool> processTradeIn({
-    required ProductModel newGoldProduct,
-    required String customerName,
-    required String? customerPhone,
-    required double goldPriceForNewGold,
-    
-    // Used Gold Details
-    required double usedGoldWeight,
-    required double price730ForUsedGold,
-    
-    // Payment Details
-    required double amountPaid, // Cash actually handed over by customer
-    
-  }) async {
-    try {
-      // 1. Calculate Values
-      double newGoldCost = newGoldProduct.weight * goldPriceForNewGold;
-      double usedGoldValue = usedGoldWeight * price730ForUsedGold;
-      
-      double netTotalAmount = newGoldCost - usedGoldValue; // What customer effectively owes
-      double balance = netTotalAmount - amountPaid;
-      
-      // If balance is negative, the Store owes the Customer money.
-      // If positive, Customer owes Store money.
-      
-      String status = (balance.abs() <= 0.01) 
-          ? AppConstants.statusSold 
-          : AppConstants.statusMultiPayment;
-
-      // 2. Record Sale of New Gold
-      final sale = SaleModel(
-        productId: newGoldProduct.id!,
-        customerName: customerName,
-        customerPhone: customerPhone,
-        saleDate: DateTime.now().toIso8601String().split('T')[0],
-        goldPriceAtSale: goldPriceForNewGold,
-        totalAmount: netTotalAmount, // The net amount on the invoice
-        amountPaid: amountPaid,
-        balance: balance,
-      );
-
-      await _db.insertSale(sale);
-
-      // 3. Update Product Status
-      await _db.updateProductStatus(newGoldProduct.id!, status);
-
-      // 4. Record Purchase of Used Gold (Add to 730 Pool)
-      final usedGold = UsedGoldPurchaseModel(
-        sellerName: customerName, // Assuming seller is the customer
-        weight: usedGoldWeight,
-        price730AtPurchase: price730ForUsedGold,
-        totalCashPaid: usedGoldValue, // Value given in exchange for goods
-        status: AppConstants.usedStatusInStore,
-      );
-
-      await _db.insertUsedGold(usedGold);
-
-      // 5. Update State
-      state = [sale, ...state];
-      
-      return true;
-    } catch (e) {
-      print("Error processing trade-in: $e");
-      return false;
-    }
-  }
 }
 
 // The Provider definition

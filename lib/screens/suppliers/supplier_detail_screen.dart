@@ -3,6 +3,7 @@ import '../../database/database_helper.dart';
 import '../../models/supplier_model.dart';
 import 'cash_settlement_screen.dart';
 import 'gold_settlement_screen.dart';
+import 'supplier_history_screen.dart';
 
 class SupplierDetailScreen extends StatelessWidget {
   final SupplierModel supplier;
@@ -109,23 +110,27 @@ class SupplierDetailScreen extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-              
-              // --- History (Placeholder) ---
-              const Text(
-                'Recent Transactions',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(20.0),
-                  child: Text(
-                    'Detailed history of Inbounds and Settlements will appear here.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
-                  ),
+              // Inside SupplierDetailScreen build method, inside the Card or AppBar actions
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SupplierHistoryScreen(
+                        supplierId: supplier.id!, 
+                        supplierName: supplier.name
+                      ),
+                    ),
+                  );
+                },
+                child: const Text(
+                  'View Transaction History',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
               ),
             ],

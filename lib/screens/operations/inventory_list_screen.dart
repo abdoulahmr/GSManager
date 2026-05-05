@@ -20,13 +20,41 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
     _productsFuture = _fetchProducts();
   }
 
-  // Helper to fetch ALL products
+  // Helper to fetch AVAILABLE products (Excluding Sold & Fully Paid Multi-Payment)
   Future<List<ProductModel>> _fetchProducts() async {
     final db = await DatabaseHelper().database;
-    final List<Map<String, dynamic>> maps = await db.query(
-      DbConstants.tableProducts,
-      orderBy: '${DbConstants.colProductId} DESC',
-    );
+    
+    // 1. Get list of Product IDs that are fully paid off
+    final fullyPaidIds = await DatabaseHelper().getFullyPaidProductIds();
+
+    List<Map<String, dynamic>> maps;
+
+    // 2. Construct Query
+    if (fullyPaidIds.isEmpty) {
+      // If no fully paid items, just exclude 'Sold'
+      maps = await db.query(
+        DbConstants.tableProducts,
+        where: '${DbConstants.colProductStatus} != ?',
+        whereArgs: [AppConstants.statusSold],
+        orderBy: '${DbConstants.colProductId} DESC',
+      );
+    } else {
+      // If there are fully paid items, exclude 'Sold' AND exclude those IDs
+      // Construct placeholders for IN clause (?,?,?...)
+      final placeholders = List.filled(fullyPaidIds.length, '?').join(',');
+      
+      maps = await db.rawQuery(
+        '''
+        SELECT * 
+        FROM ${DbConstants.tableProducts}
+        WHERE ${DbConstants.colProductStatus} != ? 
+          AND ${DbConstants.colProductId} NOT IN ($placeholders)
+        ORDER BY ${DbConstants.colProductId} DESC
+        ''',
+        [AppConstants.statusSold, ...fullyPaidIds],
+      );
+    }
+    
     return maps.map((map) => ProductModel.fromMap(map)).toList();
   }
 
@@ -49,7 +77,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
     });
   }
 
-  // --- NEW: Edit Product Method ---
+  // --- Edit Product Method ---
   Future<void> _editProduct(ProductModel product) async {
     final nameController = TextEditingController(text: product.name);
     final weightController = TextEditingController(text: product.weight.toString());
@@ -186,7 +214,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${product.weight}g - ${product.karat}k\nCost: DA ${product.manfCost.toStringAsFixed(2)}',
+                  '${product.weight}g - ${product.karat}k\nCost: \$${product.manfCost.toStringAsFixed(2)}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -199,7 +227,6 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                       backgroundColor: statusColor.withOpacity(0.15),
                       labelStyle: TextStyle(color: statusColor, fontWeight: FontWeight.bold),
                     ),
-                    // NEW: Edit Button
                     IconButton(
                       icon: const Icon(Icons.edit, size: 20),
                       onPressed: () => _editProduct(product),
