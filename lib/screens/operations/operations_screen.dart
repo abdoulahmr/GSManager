@@ -20,7 +20,7 @@ class OperationsScreen extends StatelessWidget {
         children: [
           _buildMenuCard(
             context,
-            title: 'New Inbound',
+            title: 'الواردة الجديدة',
             icon: Icons.local_shipping,
             color: Colors.blue,
             onTap: () {
@@ -32,7 +32,7 @@ class OperationsScreen extends StatelessWidget {
           ),
           _buildMenuCard(
             context,
-            title: 'Sell Gold',
+            title: 'بيع الذهب',
             icon: Icons.point_of_sale,
             color: Colors.green,
             onTap: () {
@@ -44,7 +44,7 @@ class OperationsScreen extends StatelessWidget {
           ),
           _buildMenuCard(
             context,
-            title: 'Buy Used Gold',
+            title: 'شراء الذهب المستخدم',
             icon: Icons.add_shopping_cart,
             color: Colors.purple,
             onTap: () {
@@ -56,8 +56,8 @@ class OperationsScreen extends StatelessWidget {
           ),
           _buildMenuCard(
             context,
-            title: '730 Pool Ledger',
-            subtitle: 'View Used Gold Inventory',
+            title: 'مخزون الذهب المستخدم',
+            subtitle: 'عرض مخزون الذهب المستخدم',
             icon: Icons.list_alt,
             color: Colors.teal,
             onTap: () {
@@ -69,8 +69,8 @@ class OperationsScreen extends StatelessWidget {
           ),
           _buildMenuCard(
             context,
-            title: 'Inventory List',
-            subtitle: 'View All Products',
+            title: 'قائمة المخزون',
+            subtitle: 'عرض جميع المنتجات',
             icon: Icons.inventory,
             color: Colors.grey,
             onTap: () {

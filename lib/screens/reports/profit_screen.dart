@@ -51,7 +51,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
     final exists = await DatabaseHelper().checkProfitExists(dateString);
     if (exists && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profit record for this date already exists!')),
+        const SnackBar(content: Text('سجل الربح لهذا التاريخ موجود بالفعل!')),
       );
       return;
     }
@@ -82,7 +82,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
       if (mounted) {
         Navigator.pop(context); // Close loader
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Profit Record Generated!')),
+          const SnackBar(content: Text('تم إنشاء سجل الربح!')),
         );
         _refresh();
       }
@@ -90,7 +90,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error generating: $e')),
+          SnackBar(content: Text('خطأ في الإنشاء: $e')),
         );
       }
     }
@@ -100,7 +100,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profit Report'),
+        title: const Text('تقرير الربح'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -115,7 +115,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('خطأ: ${snapshot.error}'));
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(
@@ -125,13 +125,13 @@ class _ProfitScreenState extends State<ProfitScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'No profit records found.',
+                      'لم يتم العثور على سجلات ربح.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey, fontSize: 18),
                     ),
                     SizedBox(height: 10),
                     Text(
-                      'Press the + button to generate a report for a specific day.',
+                      'اضغط على زر "+" لإنشاء تقرير ليوم محدد.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.grey),
                     ),
@@ -178,9 +178,9 @@ class _ProfitScreenState extends State<ProfitScreen> {
                       const SizedBox(height: 12),
 
                       // Revenue
-                      _buildRow('Total Revenue', profit.totalSalesRevenue, Colors.green),
-                      _buildRow('Manf. Costs Paid', profit.totalManfCostsPaid, Colors.redAccent),
-                      _buildRow('Gold Spread Profit', profit.goldSpreadProfit, Colors.blue),
+                      _buildRow('إجمالي الإيرادات', profit.totalSalesRevenue, Colors.green),
+                      _buildRow('تكاليف التصنيع المدفوعة', profit.totalManfCostsPaid, Colors.redAccent),
+                      _buildRow('ربح توزيع الذهب', profit.goldSpreadProfit, Colors.blue),
                       
                       const Divider(height: 24),
 
@@ -189,7 +189,7 @@ class _ProfitScreenState extends State<ProfitScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'NET PROFIT',
+                            'صافي الربح',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           Text(

@@ -70,13 +70,13 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
     if (_formKey.currentState!.validate()) {
       if (_selectedSupplier == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select a supplier')),
+          const SnackBar(content: Text('الرجاء اختيار المورد')),
         );
         return;
       }
       if (_tempProducts.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please add at least one product')),
+          const SnackBar(content: Text('الرجاء إضافة منتج واحد على الأقل')),
         );
         return;
       }
@@ -109,14 +109,14 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
         
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Inbound created successfully!')),
+            const SnackBar(content: Text('تم إنشاء الوارد بنجاح!')),
           );
           Navigator.pop(context); // Go back to Operations menu
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error saving inbound: $e')),
+            SnackBar(content: Text('خطأ في حفظ الوارد: $e')),
           );
         }
       }
@@ -129,7 +129,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Inbound Shipment'),
+        title: const Text('شحنة واردة جديدة'),
       ),
       body: Form(
         key: _formKey,
@@ -144,7 +144,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Shipment Details',
+                      'تفاصيل الشحنة',
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
@@ -152,7 +152,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                     // Supplier Dropdown
                     DropdownButtonFormField<SupplierModel>(
                       decoration: const InputDecoration(
-                        labelText: 'Select Supplier',
+                        labelText: 'اختر المورد',
                         prefixIcon: Icon(Icons.business),
                       ),
                       value: _selectedSupplier,
@@ -183,11 +183,11 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                           const Icon(Icons.calculate, color: Colors.blue),
                           const SizedBox(width: 10),
                           const Text(
-                            'Total Manufacturing Bill: ',
+                            'إجمالي فاتورة المصنعية: ',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                           Text(
-                            'DA ${_calculatedTotalManfCost.toStringAsFixed(2)}',
+                            'دج ${_calculatedTotalManfCost.toStringAsFixed(2)}',
                             style: const TextStyle(
                               fontSize: 20, 
                               fontWeight: FontWeight.bold, 
@@ -209,13 +209,13 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
-                  'Products in Shipment',
+                  'المنتجات في الشحنة',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 ElevatedButton.icon(
                   onPressed: _addProduct,
                   icon: const Icon(Icons.add),
-                  label: const Text('Add Product'),
+                  label: const Text('إضافة منتج'),
                 ),
               ],
             ),
@@ -226,7 +226,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                 child: Padding(
                   padding: EdgeInsets.all(20.0),
                   child: Text(
-                    'No products added yet.\nTotal bill will calculate automatically.',
+                    'لم يتم إضافة منتجات بعد.\nسيتم حساب الفاتورة تلقائيًا.',
                     style: TextStyle(color: Colors.grey),
                   ),
                 ),
@@ -253,7 +253,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                 ),
                 onPressed: _saveInbound,
                 child: const Text(
-                  'SAVE INBOUND',
+                  'حفظ الوارد',
                   style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -278,7 +278,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Product #${index + 1}',
+                  'منتج #${index + 1}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 IconButton(
@@ -290,7 +290,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
             const SizedBox(height: 8),
             TextFormField(
               initialValue: product['name'],
-              decoration: const InputDecoration(labelText: 'Product Name', isDense: true),
+              decoration: const InputDecoration(labelText: 'اسم المنتج', isDense: true),
               onChanged: (value) => _updateProductField(index, 'name', value),
             ),
             Row(
@@ -299,7 +299,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                   child: TextFormField(
                     initialValue: product['weight'],
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Weight (g)', isDense: true),
+                    decoration: const InputDecoration(labelText: 'الوزن (g)', isDense: true),
                     validator: (v) => v!.isEmpty ? 'Required' : null,
                     onChanged: (value) => _updateProductField(index, 'weight', value),
                   ),
@@ -308,7 +308,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
                 Expanded(
                   child: DropdownButtonFormField<int>(
                     value: product['karat'],
-                    decoration: const InputDecoration(labelText: 'Karat', isDense: true),
+                    decoration: const InputDecoration(labelText: 'الكارات', isDense: true),
                     items: AppConstants.newGoldAllowedKarats.map((k) {
                       return DropdownMenuItem(value: k, child: Text('$k'));
                     }).toList(),
@@ -320,7 +320,7 @@ class _InboundFormScreenState extends ConsumerState<InboundFormScreen> {
             TextFormField(
               initialValue: product['cost'],
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Manf. Cost', isDense: true, suffixText: 'DA'),
+              decoration: const InputDecoration(labelText: 'تكلفة المصنعية', isDense: true, suffixText: 'دج'),
               validator: (v) => v!.isEmpty ? 'Required' : null,
               onChanged: (value) => _updateProductField(index, 'cost', value),
             ),

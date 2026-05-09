@@ -22,6 +22,20 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   // Product & Pricing
   ProductModel? _selectedProduct;
   final _pricePerGramController = TextEditingController();
+  
+  // CHANGED: Use Category Name (String) instead of Karat (int) for UI
+  String? _selectedCategoryName; 
+
+  // --- Gold Categories Map (Label -> Karat) ---
+  static const Map<String, int> _goldCategories = {
+    'Local (705)': 705,
+    'Local plus (705)': 705,
+    'Massif (705)': 705,
+    'Local super (750)': 750,
+    'Luxe (750)': 750,
+    'Talian (750)': 750,
+    'INOVA (750)': 750,
+  };
 
   // Payment
   final _amountPaidController = TextEditingController();
@@ -51,9 +65,10 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
 
   // --- Auto-fill Price ---
   void _autoFillPrice() {
-    if (_selectedProduct == null) return;
+    if (_selectedCategoryName == null) return;
     
-    int targetKarat = _selectedProduct!.karat;
+    // Resolve Logic: Map Category Name to Karat Integer
+    int targetKarat = _goldCategories[_selectedCategoryName] ?? 750;
     
     ref.read(priceProvider.notifier).getLatestPriceForKarat(targetKarat).then((price) {
       if (price != null && mounted) {
@@ -67,9 +82,20 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
     setState(() {
       _selectedProduct = product;
     });
-    // Auto-fetch price based on new product's karat
-     _autoFillPrice();
+    // Auto-fetch price based on new product's karat mapped back to category
+    if (product != null) {
+       // Determine category name from product karat
+       // Logic: Find key where value == product.karat
+       final entry = _goldCategories.entries.firstWhere(
+         (e) => e.value == product.karat,
+         orElse: () => MapEntry('Unknown', product.karat),
+       );
+       setState(() {
+         _selectedCategoryName = entry.key;
+       });
+       _autoFillPrice();
     }
+  }
 
   @override
   void initState() {
@@ -89,6 +115,40 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
           final searchController = TextEditingController();
           List<ProductModel> filteredList = availableProducts;
 
+          // Filter State
+          String? selectedFilterCategory; // "Local", "Luxe", etc.
+          
+          // Function to apply filters
+          void _applyFilters() {
+            setDialogState(() {
+              String query = searchController.text.toLowerCase();
+              
+              filteredList = availableProducts.where((product) {
+                // 1. Check Name/Weight match
+                bool matchesQuery = false;
+                final name = product.name.toLowerCase();
+                final weight = product.weight.toString();
+                if (query.isEmpty || name.contains(query) || weight.contains(query)) {
+                  matchesQuery = true;
+                }
+
+                // 2. Check Category Match
+                bool matchesCategory = false;
+                if (selectedFilterCategory == null) {
+                  matchesCategory = true; // No filter applied
+                } else {
+                  // Check if product karat matches the selected category's karat
+                  int requiredKarat = _goldCategories[selectedFilterCategory]!;
+                  if (product.karat == requiredKarat) {
+                    matchesCategory = true;
+                  }
+                }
+
+                return matchesQuery && matchesCategory;
+              }).toList();
+            });
+          }
+
           return AlertDialog(
             title: const Text('Select Product'),
             content: SizedBox(
@@ -96,6 +156,25 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // --- Category Filter ---
+                  DropdownButtonFormField<String>(
+                    value: selectedFilterCategory,
+                    decoration: const InputDecoration(
+                      labelText: 'Filter by Category',
+                      prefixIcon: Icon(Icons.filter_list),
+                    ),
+                    items: _goldCategories.keys.map((String category) {
+                      return DropdownMenuItem(value: category, child: Text(category));
+                    }).toList(),
+                    onChanged: (value) {
+                      setDialogState(() {
+                        selectedFilterCategory = value;
+                      });
+                      _applyFilters();
+                    },
+                  ),
+                  const SizedBox(height: 10),
+
                   // Search Bar
                   TextField(
                     controller: searchController,
@@ -118,6 +197,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     },
                   ),
                   const SizedBox(height: 10),
+                  
                   // Filtered List
                   Flexible(
                     child: ListView.builder(
@@ -161,11 +241,11 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
         return;
       }
 
-      // --- VALIDATION FIX: Check if Paid exceeds Total ---
+      // --- VALIDATION: Check if Paid exceeds Total ---
       if (_amountPaid > _totalAmount) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Payment (\$${_amountPaid.toStringAsFixed(2)}) cannot exceed Total Price (\$${_totalAmount.toStringAsFixed(2)}).'),
+            content: Text('Payment (\$${_amountPaid.toStringAsFixed(2)}) cannot exceed Total Price (\$${_totalAmount.toStringAsFixed(2)})'),
             backgroundColor: Colors.red,
           ),
         );
@@ -265,32 +345,33 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                     ),
                     const SizedBox(height: 12),
                     
-                    // CHANGED: Dropdown replaced with InkWell acting as button
-                    InkWell(
-                      onTap: _showProductSearchDialog,
-                      borderRadius: BorderRadius.circular(8),
-                      child: InputDecorator(
-                        decoration: InputDecoration(
-                          border: const OutlineInputBorder(),
-                          labelText: 'Select Product',
-                          suffixIcon: const Icon(Icons.arrow_drop_down),
-                          // Add a hint if null
-                          hintText: _selectedProduct == null ? 'Tap to Search' : '',
-                        ),
-                        child: _selectedProduct == null 
-                            ? null 
-                            : Text(
-                                '${_selectedProduct!.name} (${_selectedProduct!.weight}g - ${_selectedProduct!.karat}k)',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
-                              ),
+                    // CHANGED: Dropdown to Select Category (Logic helper)
+                    DropdownButtonFormField<String>(
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        labelText: 'Select Product',
+                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                        // Add a hint if null
+                        hintText: _selectedProduct == null ? 'Tap to Search' : '',
                       ),
+                      value: _selectedCategoryName,
+                      items: _goldCategories.keys.map((String category) {
+                        return DropdownMenuItem(value: category, child: Text(category));
+                      }).toList(),
+                      onChanged: (val) {
+                        setState(() {
+                          _selectedCategoryName = val;
+                        });
+                        // Clear selected product when category changes
+                        _selectedProduct = null; 
+                      },
                     ),
                     const SizedBox(height: 12),
 
                     // Price Input
                     TextFormField(
                       controller: _pricePerGramController,
-                      keyboardType: TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
                         labelText: 'Price per Gram',
                         border: OutlineInputBorder(),

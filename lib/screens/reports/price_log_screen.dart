@@ -20,7 +20,7 @@ class PriceLogsScreen extends ConsumerWidget {
               child: Padding(
                 padding: EdgeInsets.all(20.0),
                 child: Text(
-                  'No price logs recorded yet.\nTap + to add today\'s prices.',
+                  'لم يتم تسجيل أي أسعار حتى الآن. انقر على + لإضافة أسعار اليوم.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -40,7 +40,7 @@ class PriceLogsScreen extends ConsumerWidget {
                     ),
                   ),
                   title: Text(
-                    'DA ${log.price.toStringAsFixed(2)}',
+                    'دج ${log.price.toStringAsFixed(2)}',
                     style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   subtitle: Text(log.date),
@@ -76,7 +76,7 @@ class PriceLogsScreen extends ConsumerWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: const Text('Add Price Log'),
+            title: const Text('إضافة سجل أسعار'),
             content: Form(
               key: _formKey,
               child: Column(
@@ -87,7 +87,7 @@ class PriceLogsScreen extends ConsumerWidget {
                     controller: dateController,
                     readOnly: true,
                     decoration: const InputDecoration(
-                      labelText: 'Date',
+                      labelText: 'التاريخ',
                       prefixIcon: Icon(Icons.calendar_today),
                     ),
                     onTap: () async {
@@ -109,11 +109,11 @@ class PriceLogsScreen extends ConsumerWidget {
                   // Karat Dropdown
                   DropdownButtonFormField<int>(
                     value: selectedKarat,
-                    decoration: const InputDecoration(labelText: 'Karat'),
+                    decoration: const InputDecoration(labelText: 'الكارات'),
                     items: const [
-                      DropdownMenuItem(value: 750, child: Text('750k (New Gold)')),
-                      DropdownMenuItem(value: 705, child: Text('705k (New Gold)')),
-                      DropdownMenuItem(value: 730, child: Text('730k (Used Calculation)')),
+                      DropdownMenuItem(value: 750, child: Text('750k ( الذهب الجديد)')),
+                      DropdownMenuItem(value: 705, child: Text('705k ( الذهب الجديد)')),
+                      DropdownMenuItem(value: 730, child: Text('730k ( الذهب المستخدم)')),
                     ],
                     onChanged: (value) {
                       setDialogState(() {
@@ -128,12 +128,12 @@ class PriceLogsScreen extends ConsumerWidget {
                     controller: priceController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
-                      labelText: 'Price per Gram (DA)',
+                      labelText: 'السعر لكل غرام (دج)',
                       prefixIcon: Icon(Icons.attach_money),
                     ),
                     validator: (v) {
                       if (v == null || v.isEmpty) return 'Price is required';
-                      if (double.tryParse(v) == null) return 'Invalid number';
+                      if (double.tryParse(v) == null) return 'رقم غير صالح';
                       return null;
                     },
                   ),
@@ -143,7 +143,7 @@ class PriceLogsScreen extends ConsumerWidget {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('CANCEL'),
+                child: const Text('الغاء'),
               ),
               ElevatedButton(
                 onPressed: () async {
@@ -159,19 +159,19 @@ class PriceLogsScreen extends ConsumerWidget {
                       if (ctx.mounted) {
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(ctx).showSnackBar(
-                          const SnackBar(content: Text('Price Log Added!')),
+                          const SnackBar(content: Text('تمت إضافة سجل الأسعار!')),
                         );
                       }
                     } catch (e) {
                       if (ctx.mounted) {
                         ScaffoldMessenger.of(ctx).showSnackBar(
-                          SnackBar(content: Text('Error saving: $e')),
+                          SnackBar(content: Text('خطأ في الحفظ: $e')),
                         );
                       }
                     }
                   }
                 },
-                child: const Text('SAVE'),
+                child: const Text('حفظ'),
               ),
             ],
           );

@@ -44,7 +44,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
       // Validate calculated weight is greater than 0
       if (rawWeight <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Weight must be greater than 0')),
+          const SnackBar(content: Text('الوزن يجب أن يكون أكبر من 0')),
         );
         return;
       }
@@ -65,12 +65,12 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
           ref.read(settlementProvider.notifier).refresh();
           
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Recorded: $rawWeight g Sent -> ${_calculatedCreditedWeight.toStringAsFixed(2)} g Credited')),
+            SnackBar(content: Text('تسجيل: $rawWeight g ارسال -> ${_calculatedCreditedWeight.toStringAsFixed(2)} g المعتمدة')),
           );
           Navigator.pop(context);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error recording settlement.')),
+            const SnackBar(content: Text('خطأ في تسجيل التسوية.')),
           );
         }
       }
@@ -84,7 +84,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pay Gold Debt'),
+        title: const Text('سداد ديون الذهب'),
       ),
       body: Form(
         key: _formKey,
@@ -100,7 +100,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Paying: ${widget.supplier.name}',
+                      'سداد: ${widget.supplier.name}',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
@@ -109,7 +109,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
                         const Icon(Icons.inventory_2, size: 20, color: Colors.orange),
                         const SizedBox(width: 8),
                         Text(
-                          'Current 730 Pool: ${dashboardData.available730Pool.toStringAsFixed(3)} g',
+                          'الحالة الحالية للذهب المستعمل: ${dashboardData.available730Pool.toStringAsFixed(3)} g',
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.orange),
                         ),
                       ],
@@ -122,16 +122,16 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
             const SizedBox(height: 24),
 
             // --- Inputs ---
-            const Text('Transaction Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('تفاصيل المعاملة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
 
             // Target Karat Dropdown
             DropdownButtonFormField<int>(
               value: _targetKarat,
               decoration: const InputDecoration(
-                labelText: 'Target Debt Karat',
+                labelText: 'الكرايت المستهدف للديون',
                 border: OutlineInputBorder(),
-                helperText: 'Select which debt karat you are clearing',
+                helperText: 'اختر الكرايت التي ترغب في سداد ديونها',
               ),
               items: AppConstants.newGoldAllowedKarats.map((karat) {
                 return DropdownMenuItem<int>(
@@ -153,12 +153,12 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
               controller: _rawWeightController,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
-                labelText: 'Raw Weight Sent (730k)',
+                labelText: 'الوزن الخام المرسل (730k)',
                 border: OutlineInputBorder(),
                 suffixText: 'g',
                 prefixIcon: Icon(Icons.send_to_mobile),
               ),
-              validator: (v) => v!.isEmpty ? 'Required' : null,
+              validator: (v) => v!.isEmpty ? 'مطلوب' : null,
               onChanged: (value) => _calculateCreditedWeight(), // Recalculate on typing
             ),
             const SizedBox(height: 16),
@@ -175,7 +175,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Credited Weight (Auto-Calculated)',
+                    'الوزن المعتمد (محسب تلقائياً)',
                     style: TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -188,7 +188,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
                     ),
                   ),
                   Text(
-                    'Will reduce ${_targetKarat}k debt by this amount',
+                    'سيقلل هذا المبلغ ديون ${_targetKarat}k',
                     style: const TextStyle(fontSize: 12, color: Colors.green),
                   ),
                 ],
@@ -205,7 +205,7 @@ class _GoldSettlementScreenState extends ConsumerState<GoldSettlementScreen> {
               ),
               onPressed: _submitSettlement,
               child: const Text(
-                'RECORD SETTLEMENT',
+                'تسجيل التسوية',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
               ),
             ),

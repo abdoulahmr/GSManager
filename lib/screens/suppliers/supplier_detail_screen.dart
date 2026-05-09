@@ -23,7 +23,7 @@ class SupplierDetailScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('خطأ: ${snapshot.error}'));
           }
 
           final debts = snapshot.data!;
@@ -48,7 +48,7 @@ class SupplierDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        supplier.phone ?? 'No Phone',
+                        supplier.phone ?? '-',
                         style: const TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                       const SizedBox(height: 10),
@@ -66,7 +66,7 @@ class SupplierDetailScreen extends StatelessWidget {
 
               // --- Debt Summary ---
               const Text(
-                'Outstanding Debts',
+                'الديون المعلقة',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
@@ -76,7 +76,7 @@ class SupplierDetailScreen extends StatelessWidget {
                   Expanded(
                     child: _buildDebtCard(
                       context,
-                      title: 'Gold Debt',
+                      title: 'ديون الذهب',
                       value: '${goldDebt.toStringAsFixed(2)} g',
                       icon: Icons.warning_amber_rounded,
                       color: Colors.orange,
@@ -94,8 +94,8 @@ class SupplierDetailScreen extends StatelessWidget {
                   Expanded(
                     child: _buildDebtCard(
                       context,
-                      title: 'Cash Debt',
-                      value: 'DA${cashDebt.toStringAsFixed(2)}',
+                      title: 'ديون النقد',
+                      value: 'دج${cashDebt.toStringAsFixed(2)}',
                       icon: Icons.money_off,
                       color: Colors.red,
                       onTap: () {
@@ -129,7 +129,7 @@ class SupplierDetailScreen extends StatelessWidget {
                   );
                 },
                 child: const Text(
-                  'View Transaction History',
+                  'عرض تاريخ المعاملات',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
               ),

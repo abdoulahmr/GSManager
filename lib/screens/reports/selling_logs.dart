@@ -52,16 +52,16 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirm Refund'),
-        content: Text('Refund sale for $customerName?\n\nThe product will be returned to Available inventory and this transaction will be removed from history.'),
+        title: const Text('تأكيد استرداد الأموال'),
+        content: Text('استرداد بيع ل $customerName?\n\nسيتم إرجاع المنتج إلى المخزون المتاح، وسيتم حذف هذه المعاملة من السجل.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('CANCEL'),
+            child: const Text('الغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('REFUND', style: TextStyle(color: Colors.red)),
+            child: const Text('استرداد', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -72,14 +72,14 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
         await DatabaseHelper().refundSale(saleId, productId);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sale Refunded Successfully!')),
+            const SnackBar(content: Text('تم استرداد البيع بنجاح!')),
           );
           _refresh();
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error refunding: $e')),
+            SnackBar(content: Text('خطأ في الاسترداد: $e')),
           );
         }
       }
@@ -98,30 +98,30 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: const Text('Add Payment'),
+            title: const Text('إضافة دفع'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Sale Summary
-                  Text('Customer: ${log[DbConstants.colCustomerName]}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text('Product Weight: ${weight.toStringAsFixed(2)} g', style: const TextStyle(color: Colors.grey)),
+                  Text('عميل: ${log[DbConstants.colCustomerName]}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text('وزن المنتج: ${weight.toStringAsFixed(2)} g', style: const TextStyle(color: Colors.grey)),
                   const SizedBox(height: 8),
                   
                   // Current Status
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total:', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text('DA ${(log[DbConstants.colTotalAmount] as double).toStringAsFixed(2)}'),
+                      const Text('إجمالي:', style: TextStyle(fontWeight: FontWeight.bold)),
+                      Text('دج ${(log[DbConstants.colTotalAmount] as double).toStringAsFixed(2)}'),
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Paid:', style: TextStyle(color: Colors.red)),
-                      Text('DA ${(log[DbConstants.colAmountPaid] as double).toStringAsFixed(2)}'),
+                      const Text('مدفوع:', style: TextStyle(color: Colors.red)),
+                      Text('دج ${(log[DbConstants.colAmountPaid] as double).toStringAsFixed(2)}'),
                     ],
                   ),
                   const Divider(height: 20),
@@ -130,9 +130,9 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Remaining Balance:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const Text('الباقي:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                       Text(
-                        'DA ${currentBalance.toStringAsFixed(2)}',
+                        'دج ${currentBalance.toStringAsFixed(2)}',
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.red),
                       ),
                     ],
@@ -146,16 +146,16 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                       controller: _paymentController,
                       keyboardType: TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
-                        labelText: 'Payment Amount',
+                        labelText: 'مبلغ الدفع',
                         border: const OutlineInputBorder(),
-                        prefixText: 'DA ',
-                        helperText: 'Enter amount to pay (Max: DA ${currentBalance.toStringAsFixed(2)})',
+                        prefixText: 'دج ',
+                        helperText: 'أدخل المبلغ للدفع (الحد الأقصى: دج ${currentBalance.toStringAsFixed(2)})',
                       ),
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Required';
+                        if (v == null || v.isEmpty) return 'مطلوب';
                         final val = double.tryParse(v);
-                        if (val == null) return 'Invalid number';
-                        if (val > currentBalance + 0.01) return 'Cannot exceed balance';
+                        if (val == null) return 'رقم غير صالح';
+                        if (val > currentBalance + 0.01) return 'لا يمكن تجاوز الرصيد';
                         return null;
                       },
                     ),
@@ -166,7 +166,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('CANCEL'),
+                child: const Text('الغاء'),
               ),
               ElevatedButton(
                 onPressed: () async {
@@ -183,7 +183,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                     }
                   }
                 },
-                child: const Text('CONFIRM PAYMENT'),
+                child: const Text('تأكيد الدفع'),
               ),
             ],
           );
@@ -194,7 +194,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
     if (result == true) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Payment Recorded!')),
+          const SnackBar(content: Text('تم تسجيل الدفع!')),
         );
         _refresh();
       }
@@ -205,7 +205,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Selling Logs'),
+        title: const Text('سجلات البيع'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -220,14 +220,14 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text('خطأ: ${snapshot.error}'));
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(
               child: Padding(
                 padding: EdgeInsets.all(20.0),
                 child: Text(
-                  'No sales recorded yet.',
+                  'لم يتم تسجيل أي مبيعات بعد.',
                   style: TextStyle(color: Colors.grey, fontSize: 18),
                 ),
               ),
@@ -318,15 +318,15 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildInfoColumn('Total', 'DA ${totalAmount.toStringAsFixed(2)}'),
-                              _buildInfoColumn('Paid', 'DA ${amountPaid.toStringAsFixed(2)}'),
-                              _buildInfoColumn('Balance', 'DA ${balance.toStringAsFixed(2)}', color: statusColor),
+                              _buildInfoColumn('الإجمالي', 'دج ${totalAmount.toStringAsFixed(2)}'),
+                              _buildInfoColumn('مدفوع', 'دج ${amountPaid.toStringAsFixed(2)}'),
+                              _buildInfoColumn('الباقي', 'دج ${balance.toStringAsFixed(2)}', color: statusColor),
                             ],
                           ),
                           
                           const SizedBox(height: 8),
                           Text(
-                            'Gold Rate at Sale: DA ${(log[DbConstants.colGoldPriceAtSale] as num?)?.toStringAsFixed(2) ?? '0.0'}/g',
+                            'سعر الذهب للبيع: دج ${(log[DbConstants.colGoldPriceAtSale] as num?)?.toStringAsFixed(2) ?? '0.0'}/g',
                             style: const TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                           
@@ -339,7 +339,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                               width: double.infinity,
                               child: ElevatedButton.icon(
                                 icon: const Icon(Icons.payments, size: 20),
-                                label: const Text('ADD PAYMENT'),
+                                label: const Text('إضافة دفع'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.blue,
                                 ),
@@ -352,7 +352,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                               width: double.infinity,
                               child: OutlinedButton.icon(
                                 icon: const Icon(Icons.keyboard_return, size: 20),
-                                label: const Text('REFUND SALE'),
+                                label: const Text('إعادة مبيعات'),
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.red,
                                   side: const BorderSide(color: Colors.red),
@@ -376,7 +376,7 @@ class _SellingLogsScreenState extends State<SellingLogsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 8.0),
                       child: Center(
                         child: Chip(
-                          label: const Text('PAID HISTORY (Below)'),
+                          label: const Text('سجلات الدفع (في الأسفل)'),
                           backgroundColor: Colors.grey[200],
                         ),
                       ),

@@ -59,7 +59,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
     if (_formKey.currentState!.validate()) {
       if (_selectedInbound == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please select an invoice to pay against.')),
+          const SnackBar(content: Text('يرجى اختيار فاتورة للدفع مقابلها.')),
         );
         return;
       }
@@ -68,7 +68,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
 
       if (amount <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Amount must be greater than 0')),
+          const SnackBar(content: Text('يجب أن يكون المبلغ أكبر من 0')),
         );
         return;
       }
@@ -85,12 +85,12 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
           ref.read(dashboardProvider.notifier).refresh();
           
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Cash Payment Recorded!')),
+            const SnackBar(content: Text('تم تسجيل الدفع النقدي!')),
           );
           Navigator.pop(context); // Go back to detail screen
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error recording payment.')),
+            const SnackBar(content: Text('خطأ في تسجيل الدفع.')),
           );
         }
       }
@@ -101,7 +101,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pay Cash Debt'),
+        title: const Text('سداد الديون نقداً'),
       ),
       body: Form(
         key: _formKey,
@@ -118,7 +118,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
                     const Icon(Icons.person, size: 30, color: Colors.red),
                     const SizedBox(width: 10),
                     Text(
-                      'Paying: ${widget.supplier.name}',
+                      'سداد: ${widget.supplier.name}',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.red),
                     ),
                   ],
@@ -129,14 +129,14 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
             const SizedBox(height: 24),
 
             // --- Inbound Selection ---
-            const Text('Select Invoice', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('اختر فاتورة', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             
             if (_supplierInbounds.isEmpty)
               const Card(
                 child: Padding(
                   padding: EdgeInsets.all(20.0),
-                  child: Center(child: Text('No pending invoices found for this supplier.')),
+                  child: Center(child: Text('لم يتم العثور على فواتير معلقة لهذا المورد.')),
                 ),
               )
             else
@@ -145,7 +145,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
                   value: _selectedInbound,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Shipment / Invoice',
+                    labelText: 'الشحن / الفاتورة',
                   ),
                   items: _supplierInbounds.map((inbound) {
                     return DropdownMenuItem(
@@ -153,9 +153,9 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Date: ${inbound.date}'),
+                          Text('تاريخ: ${inbound.date}'),
                           Text(
-                            'Bill: DA ${inbound.totalManfBill.toStringAsFixed(2)}',
+                            'فاتورة: دج ${inbound.totalManfBill.toStringAsFixed(2)}',
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ],
@@ -173,7 +173,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
             const SizedBox(height: 24),
 
             // --- Payment Amount ---
-            const Text('Payment Details', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const Text('تفاصيل الدفع', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
 
             TextFormField(
@@ -181,11 +181,11 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                labelText: 'Amount Paying',
-                prefixText: 'DA ',
-                helperText: 'Enter the amount you are handing over to the supplier',
+                labelText: 'المبلغ المدفوع',
+                prefixText: 'دج ',
+                helperText: 'أدخل المبلغ الذي تقدمه للمورد',
               ),
-              validator: (v) => v!.isEmpty ? 'Required' : null,
+              validator: (v) => v!.isEmpty ? 'مطلوب' : null,
             ),
 
             const SizedBox(height: 32),
@@ -198,7 +198,7 @@ class _CashSettlementScreenState extends ConsumerState<CashSettlementScreen> {
               ),
               onPressed: _submitPayment,
               child: const Text(
-                'RECORD PAYMENT',
+                'تسجيل الدفع',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
               ),
             ),

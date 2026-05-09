@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../database/database_helper.dart';
 import '../../core/constants/db_constants.dart';
-import '../../core/constants/app_constants.dart';
 
 class SupplierHistoryScreen extends StatefulWidget {
   final int supplierId;
@@ -101,7 +100,7 @@ class _SupplierHistoryScreenState extends State<SupplierHistoryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('History: ${widget.supplierName}'),
+        title: Text('سجل: ${widget.supplierName}'),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _historyFuture,
@@ -113,7 +112,7 @@ class _SupplierHistoryScreenState extends State<SupplierHistoryScreen> {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('No history found for this supplier.'));
+            return const Center(child: Text('لم يتم العثور على أي سجل لهذا المورد.'));
           }
 
           final history = snapshot.data!;
@@ -125,14 +124,14 @@ class _SupplierHistoryScreenState extends State<SupplierHistoryScreen> {
               scrollDirection: Axis.horizontal, // Allow horizontal scrolling for columns
               child: DataTable(
                 columns: [
-                  _buildColumn('Type'),
-                  _buildColumn('Take Cash'),
-                  _buildColumn('Give Cash'),
-                  _buildColumn('Take Gold (Unknown)'),
-                  _buildColumn('Give Gold (Unknown)'),
-                  _buildColumn('Give Gold (750/705)'),
-                  _buildColumn('Take Date'),
-                  _buildColumn('Give Date'),
+                  _buildColumn('النوع'),
+                  _buildColumn('استلام نقد'),
+                  _buildColumn('تقديم نقد'),
+                  _buildColumn('استلام ذهب (غير معروف)'),
+                  _buildColumn('تقديم ذهب (غير معروف)'),
+                  _buildColumn('تقديم ذهب (750/705)'),
+                  _buildColumn('تاريخ الاستلام'),
+                  _buildColumn('تاريخ التقديم'),
                 ],
                 rows: List.generate(history.length, (index) {
                   final row = history[index];

@@ -19,7 +19,7 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('730 Pool Ledger'),
+        title: const Text('سجل الذهب المستخدم'),
       ),
       body: Column(
         children: [
@@ -31,7 +31,7 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
             child: Column(
               children: [
                 const Text(
-                  'Available In-Store',
+                  'متاح في المخزن',
                   style: TextStyle(fontSize: 16, color: Colors.teal),
                 ),
                 const SizedBox(height: 5),
@@ -55,7 +55,7 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
                     child: Padding(
                       padding: EdgeInsets.all(20.0),
                       child: Text(
-                        'No used gold records found.',
+                        'لم يتم العثور على أي ذهب مستعمل.',
                         style: TextStyle(color: Colors.grey),
                       ),
                     ),
@@ -88,8 +88,8 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
                           subtitle: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Weight: ${item.weight} g'),
-                              Text('Value: DA ${item.totalCashPaid.toStringAsFixed(2)}'),
+                              Text('الوزن: ${item.weight} g'),
+                              Text('القيمة: دج ${item.totalCashPaid.toStringAsFixed(2)}'),
 
                             ],
                           ),
@@ -97,7 +97,7 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
                           // --- CHANGED: Delete Button ---
                           trailing: IconButton(
                             icon: const Icon(Icons.delete_outline, color: Colors.red),
-                            tooltip: 'Remove from Ledger',
+                            tooltip: 'إزالة من السجل',
                             onPressed: () {
                               _showDeleteConfirmation(context, ref, item);
                             },
@@ -121,12 +121,12 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove Record'),
-        content: Text('Are you sure you want to delete this record?\n\nWeight: ${item.weight}g\nValue: DA ${item.totalCashPaid.toStringAsFixed(2)}'),
+        title: const Text('إزالة السجل'),
+        content: Text('هل أنت متأكد أنك تريد حذف هذا السجل؟\n\nالوزن: ${item.weight}g\nالقيمة: دج ${item.totalCashPaid.toStringAsFixed(2)}'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('الغاء', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: () async {
@@ -137,11 +137,11 @@ class UsedGoldLedgerScreen extends ConsumerWidget {
               
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Record removed from ledger.')),
+                  const SnackBar(content: Text('تم حذف السجل بنجاح.')),
                 );
               }
             },
-            child: const Text('DELETE', style: TextStyle(color: Colors.red)),
+            child: const Text('حذف', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),

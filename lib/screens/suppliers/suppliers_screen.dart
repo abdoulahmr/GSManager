@@ -28,7 +28,7 @@ class SuppliersScreen extends ConsumerWidget {
                   Icon(Icons.people_outline, size: 60, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
-                    'No suppliers found.\nTap + to add one.',
+                    'لم يتم العثور على أي موردين.\nاضغط على + لإضافة واحد.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.grey, fontSize: 16),
                   ),
@@ -54,7 +54,7 @@ class SuppliersScreen extends ConsumerWidget {
                       supplier.name,
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                     ),
-                    subtitle: Text(supplier.phone ?? 'No Phone'),
+                    subtitle: Text(supplier.phone ?? '-'),
                     trailing: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -103,7 +103,7 @@ class SuppliersScreen extends ConsumerWidget {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add New Supplier'),
+        title: const Text('إضافة مورد جديد'),
         content: SizedBox(
           width: double.maxFinite,
           child: Column(
@@ -111,17 +111,17 @@ class SuppliersScreen extends ConsumerWidget {
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name'),
+                decoration: const InputDecoration(labelText: 'الاسم'),
               ),
               TextField(
                 controller: phoneController,
-                decoration: const InputDecoration(labelText: 'Phone'),
+                decoration: const InputDecoration(labelText: 'الهاتف'),
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 value: selectedType,
-                decoration: const InputDecoration(labelText: 'Type'),
+                decoration: const InputDecoration(labelText: 'النوع'),
                 items: AppConstants.allSupplierTypes.map((type) {
                   return DropdownMenuItem(value: type, child: Text(type));
                 }).toList(),
@@ -135,7 +135,7 @@ class SuppliersScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('CANCEL'),
+            child: const Text('الغاء'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -150,7 +150,7 @@ class SuppliersScreen extends ConsumerWidget {
               ref.read(supplierProvider.notifier).addSupplier(newSupplier);
               Navigator.pop(ctx);
             },
-            child: const Text('SAVE'),
+            child: const Text('حفظ'),
           ),
         ],
       ),

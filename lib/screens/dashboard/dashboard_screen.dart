@@ -29,7 +29,7 @@ class DashboardScreen extends ConsumerWidget {
                   children: [
                     // --- Section 1: Key Metrics ---
                     const Text(
-                      'Key Metrics',
+                      'المقاييس الرئيسية',
                       style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
@@ -38,7 +38,7 @@ class DashboardScreen extends ConsumerWidget {
                         Expanded(
                           child: _buildMetricCard(
                             context,
-                            title: 'Total Gold Debt',
+                            title: 'إجمالي ديون الذهب',
                             value: '${dashboardData.totalGoldDebt.toStringAsFixed(2)} g',
                             color: Colors.orange,
                             icon: Icons.warning_amber_rounded,
@@ -48,8 +48,8 @@ class DashboardScreen extends ConsumerWidget {
                         Expanded(
                           child: _buildMetricCard(
                             context,
-                            title: 'Total Cash Debt',
-                            value: 'DA ${dashboardData.totalCashDebt.toStringAsFixed(2)}',
+                            title: 'إجمالي الدين النقدي',
+                            value: 'دج ${dashboardData.totalCashDebt.toStringAsFixed(2)}',
                             color: Colors.red,
                             icon: Icons.money_off,
                           ),
@@ -59,7 +59,7 @@ class DashboardScreen extends ConsumerWidget {
                     const SizedBox(height: 12),
                     _buildMetricCard(
                       context,
-                      title: 'Available 730 Pool',
+                      title: 'اجمالي الذهب المستعمل في الخزنة',
                       value: '${dashboardData.available730Pool.toStringAsFixed(2)} g',
                       color: Colors.green,
                       icon: Icons.inventory_2,
@@ -70,7 +70,7 @@ class DashboardScreen extends ConsumerWidget {
 
                     // --- Section 2: Supplier Debts ---
                     const Text(
-                      'Outstanding Debts by Supplier',
+                      'الديون المستحقة حسب المورد',
                       style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 16),
@@ -80,7 +80,7 @@ class DashboardScreen extends ConsumerWidget {
                         child: Padding(
                           padding: EdgeInsets.all(20.0),
                           child: Text(
-                            'No outstanding debts.',
+                            'لا توجد ديون مستحقة.',
                             style: TextStyle(color: Colors.grey, fontSize: 16),
                           ),
                         ),

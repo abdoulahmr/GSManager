@@ -91,23 +91,23 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (context, setDialogState) {
           return AlertDialog(
-            title: const Text('Edit Product'),
+            title: const Text('تعديل المنتج'),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextField(
                     controller: nameController,
-                    decoration: const InputDecoration(labelText: 'Product Name'),
+                    decoration: const InputDecoration(labelText: 'اسم المنتج'),
                   ),
                   TextField(
                     controller: weightController,
                     keyboardType: TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Weight (g)'),
+                    decoration: const InputDecoration(labelText: 'الوزن (g)'),
                   ),
                   DropdownButtonFormField<String>(
                     value: tempKarat,
-                    decoration: const InputDecoration(labelText: 'Karat'),
+                    decoration: const InputDecoration(labelText: 'الكارات'),
                     items: AppConstants.newGoldAllowedKarats.map((k) {
                       return DropdownMenuItem(value: k.toString(), child: Text('$k'));
                     }).toList(),
@@ -116,12 +116,12 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                   TextField(
                     controller: costController,
                     keyboardType: TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Manf. Cost'),
+                    decoration: const InputDecoration(labelText: 'تكلفة المصنعية'),
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: tempStatus,
-                    decoration: const InputDecoration(labelText: 'Status'),
+                    decoration: const InputDecoration(labelText: 'الحالة'),
                     items: AppConstants.allProductStatuses.map((s) {
                       return DropdownMenuItem(value: s, child: Text(s));
                     }).toList(),
@@ -133,7 +133,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('CANCEL'),
+                child: const Text('الغاء'),
               ),
               ElevatedButton(
                 onPressed: () async {
@@ -151,12 +151,12 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                   if (mounted) {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Product updated!')),
+                      const SnackBar(content: Text('تم تحديث المنتج!')),
                     );
                     _refreshList(); // Refresh UI
                   }
                 },
-                child: const Text('SAVE'),
+                child: const Text('حفظ'),
               ),
             ],
           );
@@ -169,7 +169,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inventory List'),
+        title: const Text('قائمة المخزون'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -189,7 +189,7 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(
               child: Text(
-                'Inventory is empty.',
+                'قائمة المخزون فارغة.',
                 style: TextStyle(color: Colors.grey, fontSize: 18),
               ),
             );
@@ -210,11 +210,11 @@ class _InventoryListScreenState extends State<InventoryListScreen> {
                   child: Icon(Icons.diamond, color: statusColor),
                 ),
                 title: Text(
-                  product.name.isEmpty ? 'Product #${product.id}' : product.name,
+                  product.name.isEmpty ? 'منتج #${product.id}' : product.name,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${product.weight}g - ${product.karat}k\nCost: \$${product.manfCost.toStringAsFixed(2)}',
+                  '${product.weight}g - ${product.karat}k\nالتكلفة: \$${product.manfCost.toStringAsFixed(2)}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

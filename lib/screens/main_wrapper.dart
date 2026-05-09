@@ -42,7 +42,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gold Store Management'),
+        title: const Text('إدارة متجر الذهب'),
         centerTitle: true,
       ),
       drawer: Drawer(
@@ -61,12 +61,12 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
                   Icon(Icons.monetization_on, color: Colors.white, size: 40),
                   SizedBox(height: 10),
                   Text(
-                    'Gold Store',
+                    'متجر الذهب',
                     style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
                   Text(
-                    'Management System',
+                    'نظام إدارة المتجر',
                     style: TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
@@ -75,7 +75,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
 
             ListTile(
               leading: const Icon(Icons.bar_chart),
-              title: const Text('Profit Report'),
+              title: const Text('تقرير الأرباح'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -85,7 +85,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
             ),
             ListTile(
               leading: const Icon(Icons.attach_money),
-              title: const Text('Selling Report'),
+              title: const Text('تقرير المبيعات'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -95,7 +95,7 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
             ),
             ListTile(
               leading: const Icon(Icons.inventory),
-              title: const Text('Inventory Reports'),
+              title: const Text('تقرير المخزون'),
               onTap: () {
                 Navigator.push(
                   context,
@@ -126,19 +126,19 @@ class _MainWrapperState extends ConsumerState<MainWrapper> {
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.dashboard),
-            label: 'Dashboard',
+            label: 'اللوحة الرئيسية',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.point_of_sale),
-            label: 'Operations',
+            label: 'العمليات',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.people),
-            label: 'Suppliers',
+            label: 'الموردين',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.bar_chart),
-            label: 'Reports',
+            label: 'التقارير',
           ),
         ],
       ),

@@ -74,12 +74,12 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
           ref.read(settlementProvider.notifier).refresh();
 
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Purchased ${weight.toStringAsFixed(2)}g of gold successfully!')),
+            SnackBar(content: Text('تم شراؤها ${weight.toStringAsFixed(2)}g من الذهب بنجاح!')),
           );
           Navigator.pop(context);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error purchasing gold.')),
+            const SnackBar(content: Text('خطأ في شراء الذهب.')),
           );
         }
       }
@@ -90,12 +90,12 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Buy Used Gold'),
+        title: const Text('شراء الذهب المستعمل'),
         actions: [
           IconButton(
             icon: const Icon(Icons.receipt_long),
             onPressed: _autoFillPrice,
-            tooltip: 'Refresh Price',
+            tooltip: 'تحديث السعر',
           )
         ],
       ),
@@ -111,13 +111,13 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Seller Details',
+                    const Text('تفاصيل البائع',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _sellerNameController,
                       decoration: const InputDecoration(
-                        labelText: 'Name',
+                        labelText: 'الاسم',
                         border: OutlineInputBorder(),
                       ),
                       validator: (v) => v!.isEmpty ? 'Required' : null,
@@ -126,7 +126,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                     TextFormField(
                       controller: _sellerPhoneController,
                       decoration: const InputDecoration(
-                        labelText: 'Phone (Optional)',
+                        labelText: 'الهاتف (اختياري)',
                         border: OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.phone,
@@ -150,7 +150,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                       children: [
                         Icon(Icons.monetization_on, color: Colors.deepPurple),
                         SizedBox(width: 8),
-                        Text('Gold Valuation (730k)',
+                        Text('تقييم الذهب (730k)',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -161,10 +161,10 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                       controller: _weightController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
-                        labelText: 'Weight',
+                        labelText: 'الوزن',
                         border: OutlineInputBorder(),
                         suffixText: 'g',
-                        helperText: 'Enter the weight of the 730k gold',
+                        helperText: 'أدخل وزن الذهب 730k',
                       ),
                       validator: (v) => v!.isEmpty ? 'Required' : null,
                       onChanged: (_) => _calculateTotal(),
@@ -176,7 +176,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                       controller: _pricePerGramController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
-                        labelText: 'Price per Gram',
+                        labelText: 'السعر لكل غرام',
                         border: OutlineInputBorder(),
                         suffixText: '\$',
                       ),
@@ -198,12 +198,12 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
-                    const Text('Summary', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Text('ملخص', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total Payable:', style: TextStyle(fontSize: 18)),
+                        const Text('المجموع المطلوب:', style: TextStyle(fontSize: 18)),
                         Text(
                           '\$${_totalPayable.toStringAsFixed(2)}',
                           style: const TextStyle(
@@ -229,7 +229,7 @@ class _BuyUsedGoldScreenState extends ConsumerState<BuyUsedGoldScreen> {
               ),
               onPressed: _submitPurchase,
               child: const Text(
-                'COMPLETE PURCHASE',
+                'إكمال الشراء',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
               ),
             ),

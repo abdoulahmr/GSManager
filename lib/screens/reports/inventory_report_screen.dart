@@ -73,7 +73,7 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Inventory Reports'),
+        title: const Text('الجرد المخزني'),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -90,8 +90,8 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
                   padding: const EdgeInsets.all(16.0),
                   child: SegmentedButton<int>(
                     segments: const [
-                      ButtonSegment(label: Text('Brut (Total)'), value: 0),
-                      ButtonSegment(label: Text('Net (Current)'), value: 1),
+                      ButtonSegment(label: Text('الإجمالي'), value: 0),
+                      ButtonSegment(label: Text('الصافي'), value: 1),
                     ],
                     selected: {_selectedTabIndex},
                     onSelectionChanged: (Set<int> newSelection) {
@@ -114,7 +114,7 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
 
   Widget _buildContent() {
     if (_allProductsFlat.isEmpty) {
-      return const Center(child: Text('No inventory data.'));
+      return const Center(child: Text('لا توجد بيانات جرد.'));
     }
 
     if (_selectedTabIndex == 0) {
@@ -124,11 +124,11 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            _buildStatCard('Total Items Received', stats['count'].toString(), Icons.inventory, Colors.blue),
+            _buildStatCard('إجمالي الذهب المستلم', stats['count'].toString(), Icons.inventory, Colors.blue),
             const SizedBox(height: 16),
-            _buildStatCard('Total Weight (Gross)', '${stats['weight'].toStringAsFixed(2)} g', Icons.scale, Colors.orange),
+            _buildStatCard('الوزن الإجمالي (النقي)', '${stats['weight'].toStringAsFixed(2)} g', Icons.scale, Colors.orange),
             const SizedBox(height: 16),
-            _buildStatCard('Total Cost (Gross)', 'DA ${stats['cost'].toStringAsFixed(2)}', Icons.money, Colors.green),
+            _buildStatCard('التكلفة الإجمالية (النقي)', 'دج ${stats['cost'].toStringAsFixed(2)}', Icons.money, Colors.green),
             const SizedBox(height: 24),
           ],
         ),
@@ -140,11 +140,11 @@ class _InventoryReportScreenState extends State<InventoryReportScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            _buildStatCard('Current Items in Stock', stats['count'].toString(), Icons.inventory, Colors.blue),
+            _buildStatCard('العناصر الحالية في المخزون', stats['count'].toString(), Icons.inventory, Colors.blue),
             const SizedBox(height: 16),
-            _buildStatCard('Current Weight (Net)', '${stats['weight'].toStringAsFixed(2)} g', Icons.scale, Colors.orange),
+            _buildStatCard('الوزن الحالي (النقي)', '${stats['weight'].toStringAsFixed(2)} g', Icons.scale, Colors.orange),
             const SizedBox(height: 16),
-            _buildStatCard('Current Cost (Net)', 'DA ${stats['cost'].toStringAsFixed(2)}', Icons.money, Colors.green),
+            _buildStatCard('التكلفة الحالية (النقي)', 'دج ${stats['cost'].toStringAsFixed(2)}', Icons.money, Colors.green),
             const SizedBox(height: 24),
           ],
         ),
